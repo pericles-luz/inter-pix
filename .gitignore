@@ -1,0 +1,52 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# Dependency directories
+vendor/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Certificates and keys (NEVER commit these!)
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Test certificates
+testdata/*.pem
+testdata/*.key
+
+# Build outputs
+/bin/
+/dist/
+
+# Examples binaries
+examples/*/create_charge
+examples/*/main
