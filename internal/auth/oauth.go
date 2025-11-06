@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 )
 
 // Authenticator handles OAuth 2.0 authentication with Banco Inter
@@ -19,6 +20,9 @@ type Authenticator struct {
 	httpClient   *http.Client
 	cache        *TokenCache
 	scopes       []string
+
+	// Single-flight token refresh protection
+	refreshMu sync.Mutex
 }
 
 // Config holds the configuration for the authenticator
@@ -57,8 +61,18 @@ type ErrorResponse struct {
 }
 
 // GetToken retrieves a valid access token, using cache if available
+// Uses single-flight pattern to prevent multiple concurrent token refreshes
 func (a *Authenticator) GetToken(ctx context.Context) (string, error) {
-	// Try to get from cache first
+	// Try to get from cache first (fast path without lock)
+	if token, valid := a.cache.Get(); valid {
+		return token, nil
+	}
+
+	// Lock to ensure only one goroutine refreshes the token
+	a.refreshMu.Lock()
+	defer a.refreshMu.Unlock()
+
+	// Check cache again in case another goroutine already refreshed
 	if token, valid := a.cache.Get(); valid {
 		return token, nil
 	}

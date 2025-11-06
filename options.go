@@ -73,3 +73,12 @@ func WithLogger(logger Logger) ClientOption {
 		return nil
 	}
 }
+
+// WithScopes sets custom OAuth scopes
+// If not specified, the SDK will request all Pix-related scopes
+func WithScopes(scopes ...string) ClientOption {
+	return func(c *Config) error {
+		c.Scopes = scopes
+		return nil
+	}
+}

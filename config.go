@@ -30,7 +30,7 @@ func (e Environment) String() string {
 func (e Environment) BaseURL() string {
 	switch e {
 	case Sandbox:
-		return "https://cdpj.partners.bancointer.com.br"
+		return "https://cdpj-sandbox.partners.bancointer.com.br"
 	case Production:
 		return "https://cdpj.partners.bancointer.com.br"
 	default:
@@ -42,7 +42,7 @@ func (e Environment) BaseURL() string {
 func (e Environment) TokenURL() string {
 	switch e {
 	case Sandbox:
-		return "https://cdpj.partners.bancointer.com.br/oauth/v2/token"
+		return "https://cdpj-sandbox.partners.bancointer.com.br/oauth/v2/token"
 	case Production:
 		return "https://cdpj.partners.bancointer.com.br/oauth/v2/token"
 	default:
@@ -99,6 +99,8 @@ type Config struct {
 	RetryConfig RetryConfig
 	// Logger is the logger instance (optional)
 	Logger Logger
+	// Scopes are the OAuth scopes to request (optional, defaults to all Pix scopes)
+	Scopes []string
 }
 
 // DefaultConfig returns a configuration with sensible defaults

@@ -27,12 +27,12 @@ type Client struct {
 
 // Config holds the configuration for the HTTP client
 type Config struct {
-	TLSConfig   *tls.Config
-	Timeout     time.Duration
-	MaxRetries  int
-	MinDelay    time.Duration
-	MaxDelay    time.Duration
-	Logger      Logger
+	TLSConfig  *tls.Config
+	Timeout    time.Duration
+	MaxRetries int
+	MinDelay   time.Duration
+	MaxDelay   time.Duration
+	Logger     Logger
 }
 
 // NewClient creates a new HTTP client with the given configuration

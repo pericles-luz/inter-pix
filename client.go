@@ -59,13 +59,27 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		Logger:     cfg.Logger,
 	})
 
+	// Determine scopes to use
+	scopes := cfg.Scopes
+	if len(scopes) == 0 {
+		// Default to all Pix-related scopes
+		scopes = []string{
+			"boleto-cobranca.read",
+			"boleto-cobranca.write",
+			"cob.read",
+			"cob.write",
+			"pix.read",
+			"pix.write",
+		}
+	}
+
 	// Create authenticator
 	authenticator := auth.NewAuthenticator(auth.Config{
 		ClientID:     cfg.ClientID,
 		ClientSecret: cfg.ClientSecret,
 		TokenURL:     cfg.Environment.TokenURL(),
 		HTTPClient:   httpClient.HTTPClient(),
-		Scopes:       []string{"boleto-cobranca.read", "boleto-cobranca.write", "cob.read", "cob.write", "pix.read", "pix.write"},
+		Scopes:       scopes,
 	})
 
 	// Get base URL for the environment
