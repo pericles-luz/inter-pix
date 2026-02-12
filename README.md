@@ -5,11 +5,12 @@ SDK em Go para integração com a API Pix do Banco Inter. Fornece uma interface 
 ## Características
 
 - ✅ **Autenticação OAuth 2.0** com mTLS (mutual TLS)
+- ✅ **Configuração via arquivo .env** para fácil gerenciamento de credenciais
 - ✅ **Retry automático** com 3 tentativas e intervalos aleatórios de 1000-1500ms
 - ✅ **Cache de tokens** para minimizar requisições de autenticação
 - ✅ **Suporte a Context** para timeout e cancelamento
 - ✅ **Thread-safe** com cache de tokens protegido por mutex
-- ✅ **Zero dependências externas** - usa apenas biblioteca padrão do Go
+- ✅ **Dependências mínimas** - apenas godotenv para .env
 - ✅ **Ambientes Sandbox e Produção**
 
 ## API Pix Suportadas
@@ -97,6 +98,75 @@ func main() {
 }
 ```
 
+## Configuração via Arquivo .env
+
+O SDK suporta configuração através de arquivo `.env`, facilitando o gerenciamento de credenciais:
+
+### 1. Criar arquivo .env
+
+Copie o arquivo `.env.example` e preencha com suas credenciais:
+
+```bash
+cp .env.example .env
+```
+
+Exemplo de arquivo `.env`:
+
+```env
+# Credenciais OAuth 2.0
+INTER_PIX_CLIENT_ID=seu-client-id-aqui
+INTER_PIX_CLIENT_SECRET=seu-client-secret-aqui
+
+# Certificados
+INTER_PIX_CERT_PATH=/caminho/para/certificado.crt
+INTER_PIX_KEY_PATH=/caminho/para/chave.key
+
+# Ambiente (sandbox ou production)
+INTER_PIX_ENVIRONMENT=sandbox
+
+# Configurações opcionais
+INTER_PIX_HTTP_TIMEOUT=30s
+INTER_PIX_MAX_RETRIES=3
+INTER_PIX_MIN_RETRY_DELAY=1000ms
+INTER_PIX_MAX_RETRY_DELAY=1500ms
+```
+
+### 2. Usar no código
+
+```go
+package main
+
+import (
+    "context"
+    "log"
+
+    interpix "github.com/pericles-luz/inter-pix"
+    "github.com/pericles-luz/inter-pix/pix/cobranca"
+)
+
+func main() {
+    // Carrega configuração do arquivo .env
+    client, err := interpix.NewClientFromEnv()
+    if err != nil {
+        log.Fatal(err)
+    }
+    defer client.Close()
+
+    // Usar o cliente normalmente
+    ctx := context.Background()
+    charge, err := client.Cobranca.CreateCharge(ctx, &cobranca.CreateChargeRequest{
+        // ...
+    })
+}
+```
+
+### 3. Especificar arquivo .env customizado
+
+```go
+// Carregar de um arquivo diferente
+client, err := interpix.NewClientFromEnv(".env.production")
+```
+
 ## Opções de Configuração
 
 O SDK oferece várias opções de configuração via padrão de functional options:
@@ -153,6 +223,7 @@ O SDK implementa retry automático com:
 Veja o diretório [`examples/`](./examples/) para exemplos completos:
 
 - [`examples/create_charge/`](./examples/create_charge/) - Criar e consultar cobranças Pix
+- [`examples/env_config/`](./examples/env_config/) - Configuração via arquivo .env
 
 ### Executar exemplo
 
