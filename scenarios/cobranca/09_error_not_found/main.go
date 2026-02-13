@@ -19,7 +19,7 @@ func main() {
 	printHeader()
 
 	// Carrega cliente do .env
-	client, err := interpix.NewClientFromEnv()
+	client, err := interpix.NewClientFromEnv("../../../.env")
 	if err != nil {
 		log.Fatalf("Erro ao criar cliente: %v", err)
 	}

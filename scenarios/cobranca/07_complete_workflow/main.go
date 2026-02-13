@@ -21,7 +21,7 @@ func main() {
 	printHeader()
 
 	// Carrega cliente do .env
-	client, err := interpix.NewClientFromEnv()
+	client, err := interpix.NewClientFromEnv("../../../.env")
 	if err != nil {
 		log.Fatalf("Erro ao criar cliente: %v", err)
 	}
@@ -109,12 +109,13 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 	// ==================================================
 	fmt.Println("Step 3: UPDATE - Atualizar dados do devedor...")
 
+	mensagemAtualizada := "Pedido #12345 - Dados atualizados pelo cliente"
 	updateReq := &cobranca.UpdateChargeRequest{
 		Devedor: &cobranca.Devedor{
 			CPF:  "98765432100",
 			Nome: "Cliente Workflow Atualizado",
 		},
-		SolicitacaoPagador: "Pedido #12345 - Dados atualizados pelo cliente",
+		SolicitacaoPagador: &mensagemAtualizada,
 	}
 
 	updateCharge, err := client.Cobranca.UpdateCharge(ctx, txID, updateReq)
@@ -135,9 +136,9 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 	dataFim := time.Now()
 	dataInicio := dataFim.Add(-1 * time.Hour) // Última hora
 
-	listParams := &cobranca.ListChargesParams{
-		Inicio:         dataInicio.Format("2006-01-02T15:04:05Z"),
-		Fim:            dataFim.Format("2006-01-02T15:04:05Z"),
+	listParams := &cobranca.ListChargesRequest{
+		Inicio:         dataInicio,
+		Fim:            dataFim,
 		PaginaAtual:    0,
 		ItensPorPagina: 10,
 		Status:         "ATIVA",

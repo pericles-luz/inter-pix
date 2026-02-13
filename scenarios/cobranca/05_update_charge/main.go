@@ -20,7 +20,7 @@ func main() {
 	printHeader()
 
 	// Carrega cliente do .env
-	client, err := interpix.NewClientFromEnv()
+	client, err := interpix.NewClientFromEnv("../../../.env")
 	if err != nil {
 		log.Fatalf("Erro ao criar cliente: %v", err)
 	}
@@ -88,12 +88,13 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 	// Passo 2: Atualizar a cobrança
 	fmt.Println("Passo 2: Atualizar informações da cobrança...")
 
+	novaMensagem := "Mensagem atualizada - Novo texto para pagador"
 	updateReq := &cobranca.UpdateChargeRequest{
 		Devedor: &cobranca.Devedor{
 			CPF:  "98765432100",
 			Nome: "Usuario Atualizado",
 		},
-		SolicitacaoPagador: "Mensagem atualizada - Novo texto para pagador",
+		SolicitacaoPagador: &novaMensagem,
 	}
 
 	updatedCharge, err := client.Cobranca.UpdateCharge(ctx, createdCharge.TxID, updateReq)

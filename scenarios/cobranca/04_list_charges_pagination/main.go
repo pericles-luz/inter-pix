@@ -20,7 +20,7 @@ func main() {
 	printHeader()
 
 	// Carrega cliente do .env
-	client, err := interpix.NewClientFromEnv()
+	client, err := interpix.NewClientFromEnv("../../../.env")
 	if err != nil {
 		log.Fatalf("Erro ao criar cliente: %v", err)
 	}
@@ -52,10 +52,10 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 	dataInicio := dataFim.AddDate(0, 0, -30)
 
 	// Primeira página
-	params := &cobranca.ListChargesParams{
-		Inicio:     dataInicio.Format("2006-01-02T15:04:05Z"),
-		Fim:        dataFim.Format("2006-01-02T15:04:05Z"),
-		PaginaAtual: 0,
+	params := &cobranca.ListChargesRequest{
+		Inicio:         dataInicio,
+		Fim:            dataFim,
+		PaginaAtual:    0,
 		ItensPorPagina: 5,
 	}
 
@@ -66,7 +66,7 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 
 	fmt.Printf("✓ Listagem realizada com sucesso\n")
 	fmt.Printf("  Total de cobranças: %d\n", result.Parametros.QuantidadeTotal)
-	fmt.Printf("  Cobranças retornadas: %d\n", result.Parametros.QuantidadeRegistros)
+	fmt.Printf("  Cobranças retornadas: %d\n", len(result.Cob))
 	fmt.Printf("  Página atual: %d\n", result.Parametros.PaginaAtual)
 	fmt.Println()
 
@@ -90,7 +90,7 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 	}
 
 	// Passo 2: Testar paginação (próxima página)
-	if result.Parametros.QuantidadeTotal > result.Parametros.QuantidadeRegistros {
+	if result.Parametros.QuantidadeTotal > len(result.Cob) {
 		fmt.Println("Passo 2: Buscar próxima página...")
 
 		params.PaginaAtual = 1 // Segunda página
@@ -101,7 +101,7 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 		}
 
 		fmt.Printf("✓ Página 2 carregada\n")
-		fmt.Printf("  Cobranças retornadas: %d\n", result2.Parametros.QuantidadeRegistros)
+		fmt.Printf("  Cobranças retornadas: %d\n", len(result2.Cob))
 		fmt.Println()
 
 		if len(result2.Cob) > 0 {
@@ -122,9 +122,9 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 	// Passo 3: Filtrar por status
 	fmt.Println("Passo 3: Filtrar apenas cobranças ATIVAS...")
 
-	paramsFiltered := &cobranca.ListChargesParams{
-		Inicio:         dataInicio.Format("2006-01-02T15:04:05Z"),
-		Fim:            dataFim.Format("2006-01-02T15:04:05Z"),
+	paramsFiltered := &cobranca.ListChargesRequest{
+		Inicio:         dataInicio,
+		Fim:            dataFim,
 		PaginaAtual:    0,
 		ItensPorPagina: 10,
 		Status:         "ATIVA",
@@ -136,7 +136,7 @@ func runScenario(ctx context.Context, client *interpix.Client) error {
 	}
 
 	fmt.Printf("✓ Filtro aplicado com sucesso\n")
-	fmt.Printf("  Cobranças ATIVAS encontradas: %d\n", resultFiltered.Parametros.QuantidadeRegistros)
+	fmt.Printf("  Cobranças ATIVAS encontradas: %d\n", len(resultFiltered.Cob))
 	fmt.Println()
 
 	if len(resultFiltered.Cob) > 0 {
